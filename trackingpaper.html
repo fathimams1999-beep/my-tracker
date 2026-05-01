@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Tracking System | Paper & Task Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f7f9fc;
+            border-bottom: 2px solid #e1e8ed;
+            padding: 0 20px;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 15px 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #657786;
+            transition: all 0.3s;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .tab-btn:hover {
+            background: #e1e8ed;
+            color: #14171a;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .tab-panel {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.5s;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #14171a;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        button.secondary {
+            background: #e1e8ed;
+            color: #14171a;
+        }
+
+        button.danger {
+            background: linear-gradient(135deg, #f56565 0%, #ed64a6 100%);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            padding: 20px;
+            background: #f7f9fc;
+            border-radius: 10px;
+        }
+
+        .filters .form-group {
+            margin-bottom: 0;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e1e8ed;
+        }
+
+        th {
+            background: #f7f9fc;
+            font-weight: 600;
+            color: #14171a;
+        }
+
+        tr:hover {
+            background: #f7f9fc;
+        }
+
+        .status-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .status-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .status-card p {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .status-card strong {
+            font-size: 28px;
+        }
+
+        .task-columns {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .task-col {
+            background: #f7f9fc;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .task-col h3 {
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .task-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .task-item p {
+            margin-bottom: 8px;
+        }
+
+        .people-boards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .person-board {
+            background: #f7f9fc;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .person-board h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .person-board ul {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+
+        .person-board li {
+            margin-bottom: 5px;
+        }
+
+        .muted {
+            color: #657786;
+            font-style: italic;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: #f7f9fc;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab-btn {
+                flex: 1;
+                text-align: center;
+            }
+            
+            .filters {
+                flex-direction: column;
+            }
+            
+            .task-columns, .people-boards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Research Tracking System</h1>
+            <p>Manage papers, tasks, and team productivity</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="dashboard">📊 Dashboard</button>
+            <button class="tab-btn" data-tab="papers">📄 Papers</button>
+            <button class="tab-btn" data-tab="tasks">✅ Tasks</button>
+            <button class="tab-btn" data-tab="people">👥 People</button>
+            <button class="tab-btn" data-tab="paper-detail">🔍 Paper Detail</button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-panel active">
+            <h2>Dashboard</h2>
+            <div class="status-cards" id="statusCards"></div>
+            
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h3>📅 Upcoming Deadlines (30 days)</h3>
+                    <ul id="deadlineList"></ul>
+                </div>
+                <div class="card">
+                    <h3>📊 Monthly Summary</h3>
+                    <div id="monthlySummary"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Papers Tab -->
+        <div id="papers" class="tab-panel">
+            <h2>Manage Papers</h2>
+            <form id="paperForm">
+                <input type="hidden" id="paperId">
+                
+                <div class="form-group">
+                    <label>Title *</label>
+                    <input type="text" id="title" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Authors (comma-separated)</label>
+                    <input type="text" id="authors" placeholder="John Doe, Jane Smith">
+                </div>
+                
+                <div class="form-group">
+                    <label>Corresponding Author</label>
+                    <input type="text" id="correspondingAuthor">
+                </div>
+                
+                <div class="form-group">
+                    <label>Domain</label>
+                    <input type="text" id="domain">
+                </div>
+                
+                <div class="form-group">
+                    <label>Journal</label>
+                    <input type="text" id="journal">
+                </div>
+                
+                <div class="form-group">
+                    <label>Ranking</label>
+                    <input type="text" id="ranking" placeholder="Scopus Q1, SCI, etc.">
+                </div>
+                
+                <div class="form-group">
+                    <label>Planned Submission Date</label>
+                    <input type="date" id="plannedDate">
+                </div>
+                
+                <div class="form-group">
+                    <label>Submitted Date</label>
+                    <input type="date" id="submittedDate">
+                </div>
+                
+                <div class="form-group">
+                    <label>Manuscript ID</label>
+                    <input type="text" id="manuscriptId">
+                </div>
+                
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="status"></select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Status Update Date</label>
+                    <input type="date" id="statusUpdatedAt">
+                </div>
+                
+                <div class="form-group">
+                    <label>Owner *</label>
+                    <select id="owner"></select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Collaborators (comma-separated)</label>
+                    <input type="text" id="collaborators">
+                </div>
+                
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="notes"></textarea>
+                </div>
+                
+                <div class="button-group">
+                    <button type="submit">Save Paper</button>
+                    <button type="button" id="paperReset" class="secondary">Reset</button>
+                </div>
+            </form>
+
+            <h3 style="margin-top: 30px;">Filter Papers</h3>
+            <div class="filters">
+                <div class="form-group">
+                    <label>Owner</label>
+                    <select id="filterOwner"></select>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="filterStatus"></select>
+                </div>
+                <div class="form-group">
+                    <label>Journal</label>
+                    <input type="text" id="filterJournal" placeholder="Search journal...">
+                </div>
+                <div class="form-group">
+                    <label>From Date</label>
+                    <input type="date" id="filterFrom">
+                </div>
+                <div class="form-group">
+                    <label>To Date</label>
+                    <input type="date" id="filterTo">
+                </div>
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button id="clearFilters" class="secondary">Clear Filters</button>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Journal</th>
+                        <th>Owner</th>
+                        <th>Status</th>
+                        <th>Planned Date</th>
+                        <th>Submitted Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="papersTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Tasks Tab -->
+        <div id="tasks" class="tab-panel">
+            <h2>Manage Tasks</h2>
+            <form id="taskForm">
+                <input type="hidden" id="taskId">
+                
+                <div class="form-group">
+                    <label>Task Title *</label>
+                    <input type="text" id="taskTitle" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Owner *</label>
+                    <select id="taskOwner"></select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Related Paper</label>
+                    <select id="taskPaper"></select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Due Date</label>
+                    <input type="date" id="taskDueDate">
+                </div>
+                
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="taskStatus"></select>
+                </div>
+                
+                <div class="button-group">
+                    <button type="submit">Save Task</button>
+                    <button type="button" id="taskReset" class="secondary">Reset</button>
+                </div>
+            </form>
+
+            <h3 style="margin-top: 30px;">Tasks by Person</h3>
+            <div id="taskColumns" class="task-columns"></div>
+        </div>
+
+        <!-- People Tab -->
+        <div id="people" class="tab-panel">
+            <h2>Team Overview</h2>
+            <div id="peopleBoards" class="people-boards"></div>
+        </div>
+
+        <!-- Paper Detail Tab -->
+        <div id="paper-detail" class="tab-panel">
+            <h2>Paper Details & History</h2>
+            <div class="form-group">
+                <label>Select Paper</label>
+                <select id="detailPaperSelect"></select>
+            </div>
+            
+            <div id="paperDetailContent" class="card" style="margin-top: 20px;"></div>
+            
+            <h3 style="margin-top: 20px;">Status History</h3>
+            <ul id="historyList"></ul>
+            
+            <h3 style="margin-top: 20px;">Quick Status Update</h3>
+            <form id="statusUpdateForm">
+                <div class="form-group">
+                    <label>New Status</label>
+                    <select id="newStatus"></select>
+                </div>
+                <div class="form-group">
+                    <label>Note (optional)</label>
+                    <textarea id="statusNote" rows="2" placeholder="Reason for status change..."></textarea>
+                </div>
+                <button type="submit">Update Status</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const PEOPLE = [
+            "Fathima Banu",
+            "Jeyalakshmi Mam",
+            "Ancy Mam",
+            "Suresh Sir",
+            "Palpandi Sir",
+            "Fleix Mam",
+            "Meena Mam"
+        ];
+
+        const PAPER_STATUSES = [
+            "Under Review",
+            "With Editor",
+            "Major Revision",
+            "Minor Revision",
+            "Accepted",
+            "Rejected"
+        ];
+
+        const STORAGE_KEYS = {
+            papers: "rtw_papers",
+            tasks: "rtw_tasks"
+        };
+
+        // Utility functions
+        function uid(prefix) {
+            return `${prefix}_${Date.now()}_${Math.random().toString(16).slice(2, 7)}`;
+        }
+
+        function today() {
+            return new Date().toISOString().slice(0, 10);
+        }
+
+        function toArray(value) {
+            return value
+                .split(",")
+                .map((item) => item.trim())
+                .filter(Boolean);
+        }
+
+        function readStore(key) {
+            const raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : [];
+        }
+
+        function writeStore(key, value) {
+            localStorage.setItem(key, JSON.stringify(value));
+        }
+
+        // Global state
+        let papers = readStore(STORAGE_KEYS.papers);
+        let tasks = readStore(STORAGE_KEYS.tasks);
+        let activePaperId = "";
+
+        // DOM elements
+        const tabButtons = document.querySelectorAll(".tab-btn");
+        const tabPanels = document.querySelectorAll(".tab-panel");
+        const paperForm = document.getElementById("paperForm");
+        const taskForm = document.getElementById("taskForm");
+        const statusUpdateForm = document.getElementById("statusUpdateForm");
+
+        // Initialize selects
+        function initSelects() {
+            const ownerSelects = ["owner", "filterOwner", "taskOwner"];
+            ownerSelects.forEach((id) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (id === "filterOwner") {
+                    el.innerHTML = `<option value="">All</option>${PEOPLE.map((p) => `<option>${p}</option>`).join("")}`;
+                } else {
+                    el.innerHTML = PEOPLE.map((p) => `<option>${p}</option>`).join("");
+                }
+            });
+
+            const statusSelects = ["status", "filterStatus", "newStatus", "taskStatus"];
+            statusSelects.forEach((id) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (id === "filterStatus") {
+                    el.innerHTML = `<option value="">All</option>${PAPER_STATUSES.map((s) => `<option>${s}</option>`).join("")}`;
+                } else {
+                    el.innerHTML = PAPER_STATUSES.map((s) => `<option>${s}</option>`).join("");
+                }
+            });
+        }
+
+        function saveAll() {
+            writeStore(STORAGE_KEYS.papers, papers);
+            writeStore(STORAGE_KEYS.tasks, tasks);
+        }
+
+        function showTab(tabId) {
+            tabButtons.forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tabId));
+            tabPanels.forEach((panel) => panel.classList.toggle("active", panel.id === tabId));
+        }
+
+        // Tab switching
+        tabButtons.forEach((btn) => btn.addEventListener("click", () => showTab(btn.dataset.tab)));
+
+        // Paper form submission
+        paperForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const id = document.getElementById("paperId").value;
+            const draft = {
+                id: id || uid("paper"),
+                title: document.getElementById("title").value.trim(),
+                authors: toArray(document.getElementById("authors").value),
+                correspondingAuthor: document.getElementById("correspondingAuthor").value.trim(),
+                domain: document.getElementById("domain").value.trim(),
+                journal: document.getElementById("journal").value.trim(),
+                ranking: document.getElementById("ranking").value.trim(),
+                plannedDate: document.getElementById("plannedDate").value,
+                submittedDate: document.getElementById("submittedDate").value,
+                manuscriptId: document.getElementById("manuscriptId").value.trim(),
+                status: document.getElementById("status").value,
+                statusUpdatedAt: document.getElementById("statusUpdatedAt").value || today(),
+                notes: document.getElementById("notes").value.trim(),
+                owner: document.getElementById("owner").value,
+                collaborators: toArray(document.getElementById("collaborators").value)
+            };
+
+            if (!draft.title || !draft.owner) {
+                alert("Please fill in the required fields (Title and Owner)");
+                return;
+            }
+
+            const existingIndex = papers.findIndex((paper) => paper.id === draft.id);
+            if (existingIndex >= 0) {
+                const existing = papers[existingIndex];
+                draft.history = existing.history || [];
+                if (existing.status !== draft.status) {
+                    draft.history.unshift({
+                        id: uid("hist"),
+                        status: draft.status,
+                        note: "Status changed via edit form",
+                        updatedAt: draft.statusUpdatedAt || today()
+                    });
+                }
+                papers[existingIndex] = draft;
+            } else {
+                draft.history = [
+                    {
+                        id: uid("hist"),
+                        status: draft.status,
+                        note: "Paper created",
+                        updatedAt: draft.statusUpdatedAt || today()
+                    }
+                ];
+                papers.unshift(draft);
+            }
+
+            saveAll();
+            resetPaperForm();
+            renderAll();
+        });
+
+        // Task form submission
+        taskForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const id = document.getElementById("taskId").value;
+            const draft = {
+                id: id || uid("task"),
+                title: document.getElementById("taskTitle").value.trim(),
+                owner: document.getElementById("taskOwner").value,
+                paperId: document.getElementById("taskPaper").value,
+                dueDate: document.getElementById("taskDueDate").value,
+                status: document.getElementById("taskStatus").value
+            };
+
+            if (!draft.title || !draft.owner) {
+                alert("Please fill in the required fields (Title and Owner)");
+                return;
+            }
+
+            const existingIndex = tasks.findIndex((task) => task.id === draft.id);
+            if (existingIndex >= 0) {
+                tasks[existingIndex] = draft;
+            } else {
+                tasks.unshift(draft);
+            }
+
+            saveAll();
+            resetTaskForm();
+            renderAll();
+        });
+
+        // Status update submission
+        statusUpdateForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            if (!activePaperId) {
+                alert("Please select a paper first");
+                return;
+            }
+            const paper = papers.find((item) => item.id === activePaperId);
+            if (!paper) return;
+
+            const status = document.getElementById("newStatus").value;
+            const note = document.getElementById("statusNote").value.trim();
+            paper.status = status;
+            paper.statusUpdatedAt = today();
+            paper.history = paper.history || [];
+            paper.history.unshift({
+                id: uid("hist"),
+                status,
+                note: note || "Manual status update",
+                updatedAt: today()
+            });
+
+            saveAll();
+            document.getElementById("statusNote").value = "";
+            renderAll();
+        });
+
+        // Reset buttons
+        document.getElementById("paperReset").addEventListener("click", resetPaperForm);
+        document.getElementById("taskReset").addEventListener("click", resetTaskForm);
+
+        // Filters
+        ["filterOwner", "filterStatus", "filterJournal", "filterFrom", "filterTo"].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener("input", renderPapersTable);
+        });
+
+        document.getElementById("clearFilters").addEventListener("click", () => {
+            ["filterOwner", "filterStatus", "filterJournal", "filterFrom", "filterTo"].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.value = "";
+            });
+            renderPapersTable();
+        });
+
+        // Paper detail selector
+        document.getElementById("detailPaperSelect").addEventListener("change", (event) => {
+            activePaperId = event.target.value;
+            renderPaperDetail();
+        });
+
+        // Reset functions
+        function resetPaperForm() {
+            paperForm.reset();
+            document.getElementById("paperId").value = "";
+            document.getElementById("statusUpdatedAt").value = today();
+            const statusSelect = document.getElementById("status");
+            if (statusSelect) statusSelect.value = PAPER_STATUSES[0];
+            const ownerSelect = document.getElementById("owner");
+            if (ownerSelect) ownerSelect.value = PEOPLE[0];
+        }
+
+        function resetTaskForm() {
+            taskForm.reset();
+            document.getElementById("taskId").value = "";
+            const taskOwner = document.getElementById("taskOwner");
+            if (taskOwner) taskOwner.value = PEOPLE[0];
+            const taskStatus = document.getElementById("taskStatus");
+            if (taskStatus) taskStatus.value = PAPER_STATUSES[0];
+        }
+
+        // Filter papers
+        function filteredPapers() {
+            const owner = document.getElementById("filterOwner").value;
+            const status = document.getElementById("filterStatus").value;
+            const journal = document.getElementById("filterJournal").value.trim().toLowerCase();
+            const from = document.getElementById("filterFrom").value;
+            const to = document.getElementById("filterTo").value;
+
+            return papers.filter((paper) => {
+                const ownerMatch = !owner || paper.owner === owner;
+                const statusMatch = !status || paper.status === status;
+                const journalMatch = !journal || (paper.journal || "").toLowerCase().includes(journal);
+                const dateToCheck = paper.submittedDate || paper.plannedDate || "";
+                const fromMatch = !from || (dateToCheck && dateToCheck >= from);
+                const toMatch = !to || (dateToCheck && dateToCheck <= to);
+                return ownerMatch && statusMatch && journalMatch && fromMatch && toMatch;
+            });
+        }
+
+        // Render papers table
+        function renderPapersTable() {
+            const tbody = document.getElementById("papersTableBody");
+            const filtered = filteredPapers();
+            
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="muted">No papers found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((paper) => {
+                return `
+                    <tr>
+                        <td>${paper.title}</td>
+                        <td>${paper.journal || "-"}</td>
+                        <td>${paper.owner}</td>
+                        <td>${paper.status}</td>
+                        <td>${paper.plannedDate || "-"}</td>
+                        <td>${paper.submittedDate || "-"}</td>
+                        <td>
+                            <button data-action="edit" data-id="${paper.id}" class="secondary" style="margin-right: 5px;">Edit</button>
+                            <button data-action="view" data-id="${paper.id}" style="margin-right: 5px;">Detail</button>
+                            <button data-action="delete" data-id="${paper.id}" class="danger">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+
+            // Add event listeners to buttons
+            tbody.querySelectorAll("button").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const id = btn.dataset.id;
+                    const action = btn.dataset.action;
+                    if (action === "edit") editPaper(id);
+                    if (action === "view") {
+                        activePaperId = id;
+                        const detailSelect = document.getElementById("detailPaperSelect");
+                        if (detailSelect) detailSelect.value = id;
+                        showTab("paper-detail");
+                        renderPaperDetail();
+                    }
+                    if (action === "delete") removePaper(id);
+                });
+            });
+        }
+
+        function editPaper(id) {
+            const paper = papers.find((item) => item.id === id);
+            if (!paper) return;
+            document.getElementById("paperId").value = paper.id;
+            document.getElementById("title").value = paper.title || "";
+            document.getElementById("authors").value = (paper.authors || []).join(", ");
+            document.getElementById("correspondingAuthor").value = paper.correspondingAuthor || "";
+            document.getElementById("domain").value = paper.domain || "";
+            document.getElementById("journal").value = paper.journal || "";
+            document.getElementById("ranking").value = paper.ranking || "";
+            document.getElementById("plannedDate").value = paper.plannedDate || "";
+            document.getElementById("submittedDate").value = paper.submittedDate || "";
+            document.getElementById("manuscriptId").value = paper.manuscriptId || "";
+            document.getElementById("status").value = paper.status || PAPER_STATUSES[0];
+            document.getElementById("statusUpdatedAt").value = paper.statusUpdatedAt || today();
+            document.getElementById("owner").value = paper.owner || PEOPLE[0];
+            document.getElementById("collaborators").value = (paper.collaborators || []).join(", ");
+            document.getElementById("notes").value = paper.notes || "";
+            showTab("papers");
+        }
+
+        function removePaper(id) {
+            if (confirm("Are you sure you want to delete this paper? This will also delete all related tasks.")) {
+                papers = papers.filter((item) => item.id !== id);
+                tasks = tasks.filter((task) => task.paperId !== id);
+                if (activePaperId === id) activePaperId = "";
+                saveAll();
+                renderAll();
+            }
+        }
+
+        // Dashboard
+        function renderDashboard() {
+            const statusCards = document.getElementById("statusCards");
+            statusCards.innerHTML = PAPER_STATUSES.map((status) => {
+                const count = papers.filter((paper) => paper.status === status).length;
+                return `<div class="status-card"><p>${status}</p><strong>${count}</strong></div>`;
+            }).join("");
+
+            const deadlineList = document.getElementById("deadlineList");
+            const now = new Date();
+            const next30 = new Date(now);
+            next30.setDate(now.getDate() + 30);
+            const upcoming = papers
+                .filter((paper) => paper.plannedDate)
+                .filter((paper) => {
+                    const planned = new Date(paper.plannedDate);
+                    return planned >= now && planned <= next30;
+                })
+                .sort((a, b) => (a.plannedDate > b.plannedDate ? 1 : -1))
+                .slice(0, 8);
+
+            deadlineList.innerHTML = upcoming.length
+                ? upcoming.map((paper) => `<li>📄 ${paper.title} (${paper.owner}) - ${paper.plannedDate}</li>`).join("")
+                : `<li class="muted">No upcoming deadlines in next 30 days.</li>`;
+
+            const thisMonth = new Date().toISOString().slice(0, 7);
+            const monthPapers = papers.filter((paper) => (paper.submittedDate || "").slice(0, 7) === thisMonth);
+            const accepted = monthPapers.filter((paper) => paper.status === "Accepted").length;
+            const rejected = monthPapers.filter((paper) => paper.status === "Rejected").length;
+            const submitted = monthPapers.length;
+            document.getElementById("monthlySummary").innerHTML = `
+                <p><strong>📊 Submitted this month:</strong> ${submitted}</p>
+                <p><strong>✅ Accepted:</strong> ${accepted}</p>
+                <p><strong>❌ Rejected:</strong> ${rejected}</p>
+                <p><strong>📈 Acceptance Rate:</strong> ${submitted ? Math.round((accepted/submitted)*100) : 0}%</p>
+            `;
+        }
+
+        // Paper selects
+        function renderPaperSelects() {
+            const detailSelect = document.getElementById("detailPaperSelect");
+            const taskPaper = document.getElementById("taskPaper");
+            const options = [`<option value="">Select paper</option>`]
+                .concat(papers.map((paper) => `<option value="${paper.id}">${paper.title}</option>`));
+            if (detailSelect) detailSelect.innerHTML = options.join("");
+            if (taskPaper) taskPaper.innerHTML = options.join("");
+
+            if (!activePaperId && papers.length) activePaperId = papers[0].id;
+            if (detailSelect) detailSelect.value = activePaperId || "";
+        }
+
+        // Paper detail
+        function renderPaperDetail() {
+            const detail = document.getElementById("paperDetailContent");
+            const historyList = document.getElementById("historyList");
+            const paper = papers.find((item) => item.id === activePaperId);
+
+            if (!paper) {
+                detail.innerHTML = `<p class="muted">Select a paper to view details.</p>`;
+                historyList.innerHTML = "";
+                return;
+            }
+
+            detail.innerHTML = `
+                <p><strong>📝 Title:</strong> ${paper.title}</p>
+                <p><strong>👤 Owner:</strong> ${paper.owner}</p>
+                <p><strong>📚 Journal:</strong> ${paper.journal || "-"}</p>
+                <p><strong>📊 Ranking:</strong> ${paper.ranking || "-"}</p>
+                <p><strong>📌 Status:</strong> <strong style="color: #667eea;">${paper.status}</strong></p>
+                <p><strong>🆔 Manuscript ID:</strong> ${paper.manuscriptId || "-"}</p>
+                <p><strong>✍️ Authors:</strong> ${(paper.authors || []).join(", ") || "-"}</p>
+                <p><strong>🤝 Collaborators:</strong> ${(paper.collaborators || []).join(", ") || "-"}</p>
+                <p><strong>📅 Planned Date:</strong> ${paper.plannedDate || "-"}</p>
+                <p><strong>📆 Submitted Date:</strong> ${paper.submittedDate || "-"}</p>
+                <p><strong>💭 Notes:</strong> ${paper.notes || "-"}</p>
+            `;
+
+            const history = paper.history || [];
+            historyList.innerHTML = history.length
+                ? history.map((item) => `<li><strong>${item.status}</strong> on ${item.updatedAt}: ${item.note || "-"}</li>`).join("")
+                : `<li class="muted">No status updates yet.</li>`;
+        }
+
+        // Tasks
+        function renderTasks() {
+            const container = document.getElementById("taskColumns");
+            if (!container) return;
+            
+            const html = PEOPLE.map((person) => {
+                const personTasks = tasks.filter((task) => task.owner === person);
+                return `
+                    <div class="task-col">
+                        <h3>${person}</h3>
+                        ${personTasks.length ? personTasks.map((task) => taskCard(task)).join("") : "<p class='muted'>No tasks.</p>"}
+                    </div>
+                `;
+            }).join("");
+            container.innerHTML = html;
+
+            container.querySelectorAll("[data-task-action]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const taskId = btn.dataset.id;
+                    if (btn.dataset.taskAction === "edit") editTask(taskId);
+                    if (btn.dataset.taskAction === "delete") deleteTask(taskId);
+                    if (btn.dataset.taskAction === "toggle") toggleTask(taskId);
+                });
+            });
+        }
+
+        function taskCard(task) {
+            const paper = papers.find((item) => item.id === task.paperId);
+            return `
+                <div class="task-item">
+                    <p><strong>${task.title}</strong></p>
+                    <p class="muted">Paper: ${paper ? paper.title : "-"}</p>
+                    <p class="muted">Due: ${task.dueDate || "-"}</p>
+                    <p class="muted">Status: ${task.status}</p>
+                    <div style="margin-top: 10px;">
+                        <button data-task-action="toggle" data-id="${task.id}" class="secondary" style="margin-right: 5px;">▶ Next Status</button>
+                        <button data-task-action="edit" data-id="${task.id}" class="secondary" style="margin-right: 5px;">✏ Edit</button>
+                        <button data-task-action="delete" data-id="${task.id}" class="danger">🗑 Delete</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleTask(id) {
+            const task = tasks.find((item) => item.id === id);
+            if (!task) return;
+            const currentIndex = PAPER_STATUSES.indexOf(task.status);
+            const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % PAPER_STATUSES.length : 0;
+            task.status = PAPER_STATUSES[nextIndex];
+            saveAll();
+            renderAll();
+        }
+
+        function editTask(id) {
+            const task = tasks.find((item) => item.id === id);
+            if (!task) return;
+            document.getElementById("taskId").value = task.id;
+            document.getElementById("taskTitle").value = task.title;
+            document.getElementById("taskOwner").value = task.owner;
+            document.getElementById("taskPaper").value = task.paperId || "";
+            document.getElementById("taskDueDate").value = task.dueDate || "";
+            document.getElementById("taskStatus").value = task.status || PAPER_STATUSES[0];
+            showTab("tasks");
+        }
+
+        function deleteTask(id) {
+            if (confirm("Are you sure you want to delete this task?")) {
+                tasks = tasks.filter((item) => item.id !== id);
+                saveAll();
+                renderAll();
+            }
+        }
+
+        // People dashboard
+        function renderPeopleDashboards() {
+            const container = document.getElementById("peopleBoards");
+            if (!container) return;
+            
+            container.innerHTML = PEOPLE.map((person) => {
+                const personPapers = papers.filter((paper) => paper.owner === person);
+                const revisions = personPapers.filter((paper) => ["Minor Revision", "Major Revision"].includes(paper.status));
+                const personTasks = tasks.filter((task) => task.owner === person);
+                return `
+                    <div class="person-board">
+                        <h3>${person}</h3>
+                        <p><strong>📄 Total Papers:</strong> ${personPapers.length}</p>
+                        <p><strong>🔄 Pending Revisions:</strong> ${revisions.length}</p>
+                        <p><strong>✅ Open Tasks:</strong> ${personTasks.filter((task) => !["Accepted", "Rejected"].includes(task.status)).length}</p>
+                        <p class="muted" style="margin-top: 10px;">Recent Papers</p>
+                        <ul>
+                            ${personPapers.slice(0, 4).map((paper) => `<li>${paper.title} (${paper.status})</li>`).join("") || "<li class='muted'>No papers.</li>"}
+                        </ul>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // Seed data
+        function ensureSeedData() {
+            if (papers.length || tasks.length) return;
+            papers = [
+                {
+                    id: uid("paper"),
+                    title: "Urban Air Pollution Mitigation in Megacities: A Comprehensive Review",
+                    authors: ["Fathima Banu", "Ancy Mam"],
+                    correspondingAuthor: "Fathima Banu",
+                    domain: "Environmental Science, Air Quality",
+                    journal: "Journal of Environmental Management",
+                    ranking: "Scopus Q1",
+                    plannedDate: "2026-06-15",
+                    submittedDate: "",
+                    manuscriptId: "",
+                    status: "With Editor",
+                    statusUpdatedAt: today(),
+                    notes: "Complete simulation section before submission. Need to add more recent references from 2025.",
+                    owner: "Fathima Banu",
+                    collaborators: ["Ancy Mam", "Jeyalakshmi Mam"],
+                    history: [{ id: uid("hist"), status: "With Editor", note: "Paper created and submitted to journal", updatedAt: today() }]
+                },
+                {
+                    id: uid("paper"),
+                    title: "Machine Learning Applications in Healthcare Diagnostics",
+                    authors: ["Suresh Sir", "Meena Mam"],
+                    correspondingAuthor: "Suresh Sir",
+                    domain: "AI, Healthcare",
+                    journal: "IEEE Transactions on Medical Imaging",
+                    ranking: "SCI Q1",
+                    plannedDate: "2026-07-20",
+                    submittedDate: "2026-05-01",
+                    manuscriptId: "TMI-2026-0452",
+                    status: "Under Review",
+                    statusUpdatedAt: today(),
+                    notes: "Waiting for reviewer comments. Expected by end of June.",
+                    owner: "Suresh Sir",
+                    collaborators: ["Meena Mam", "Palpandi Sir"],
+                    history: [{ id: uid("hist"), status: "Under Review", note: "Under peer review", updatedAt: today() }]
+                }
+            ];
+            tasks = [
+                {
+                    id: uid("task"),
+                    title: "Revise literature review with 2025 references",
+                    owner: "Jeyalakshmi Mam",
+                    paperId: papers[0].id,
+                    dueDate: "2026-05-25",
+                    status: "With Editor"
+                },
+                {
+                    id: uid("task"),
+                    title: "Prepare response to reviewers",
+                    owner: "Suresh Sir",
+                    paperId: papers[1].id,
+                    dueDate: "2026-06-10",
+                    status: "Under Review"
+                },
+                {
+                    id: uid("task"),
+                    title: "Complete methodology section",
+                    owner: "Fathima Banu",
+                    paperId: papers[0].id,
+                    dueDate: "2026-05-20",
+                    status: "Major Revision"
+                }
+            ];
+            saveAll();
+        }
+
+        // Main render function
+        function renderAll() {
+            renderDashboard();
+            renderPaperSelects();
+            renderPapersTable();
+            renderPaperDetail();
+            renderTasks();
+            renderPeopleDashboards();
+        }
+
+        // Initialize everything
+        initSelects();
+        ensureSeedData();
+        resetPaperForm();
+        resetTaskForm();
+        renderAll();
+    </script>
+</body>
+</html>
